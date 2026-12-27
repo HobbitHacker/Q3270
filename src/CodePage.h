@@ -13,6 +13,8 @@
 
 #include <QString>
 #include <QMap>
+#include <initializer_list>
+#include <utility>
 
 /**
  * @brief   The CodePage class
@@ -311,11 +313,27 @@ private:
     };
 
 
-#define CODEPAGE_COUNT 4
+    _cpList latin1Page(const QString &number, std::initializer_list<std::pair<uchar, char16_t>> changes) const;
+
+#define CODEPAGE_COUNT 6
 
     // Codepage 310 is programmatically expected to be at position 0 in the array below
 
-    _cpList cpList[CODEPAGE_COUNT] = { cp_310, cp_037, cp_285, cp_1047 };
+    _cpList cpList[CODEPAGE_COUNT] = {
+        cp_310, cp_037, cp_285, cp_1047,
+        // ICU mappings ibm-273_P100-1995 and ibm-500_P100-1995.
+        latin1Page("273", {
+            {0x43, u'{'}, {0x4A, u'Ä'}, {0x4F, u'!'}, {0x59, u'~'}, {0x5A, u'Ü'},
+            {0x5F, u'^'}, {0x63, u'['}, {0x6A, u'ö'}, {0x7C, u'§'}, {0xA1, u'ß'},
+            {0xB0, u'¢'}, {0xB5, u'@'}, {0xBA, u'¬'}, {0xBB, u'|'}, {0xC0, u'ä'},
+            {0xCC, u'¦'}, {0xD0, u'ü'}, {0xDC, u'}'}, {0xE0, u'Ö'}, {0xEC, u'\\'},
+            {0xFC, u']'}
+        }),
+        latin1Page("500", {
+            {0x4A, u'['}, {0x4F, u'!'}, {0x5A, u']'}, {0x5F, u'^'},
+            {0xB0, u'¢'}, {0xBA, u'¬'}, {0xBB, u'|'}
+        })
+    };
 
 
 };

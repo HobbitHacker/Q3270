@@ -14,7 +14,8 @@
  * @brief   CodePage::CodePage - Code page representation.
  *
  * @details CodePage contains the various codepages used by 3270 displays. Built
- *          in code pages are currently 037 (US), 285 (UK) and 310 (Graphics).
+ *          in code pages include 037 (US), 273 (Germany), 285 (UK), 310 (Graphics),
+ *          500 (International) and 1047 (Open Systems).
  *
  *          Each code page is represented by 256 Unicode characters which represent the
  *          EBCDIC code points from 0x00 to 0xFF in Unicode form, and a corresponding
@@ -27,6 +28,25 @@ CodePage::CodePage()
 {
     // Set default to IBM--037
     setCodePage("IBM-037");
+}
+
+// Only the positions that differ from the IBM-037 display table are listed in CodePage.h.
+CodePage::_cpList CodePage::latin1Page(const QString &number,
+                                      std::initializer_list<std::pair<uchar, char16_t>> changes) const
+{
+    _cpList page = cp_037;
+    page.cpName = number;
+    page.displayName = "IBM-" + number;
+    for (auto [byte, character] : changes)
+        page.fromEBCDIC[byte] = QChar(character);
+
+    // Invert the entire Latin-1 mapping for keyboard input. Keep the empty 3270 null at 0.
+    for (int i = 1; i < 256; ++i)
+    {
+        uchar latin1 = static_cast<uchar>(page.fromEBCDIC[i].at(0).toLatin1());
+        page.toEBCDIC[latin1] = static_cast<uchar>(i);
+    }
+    return page;
 }
 
 /**
